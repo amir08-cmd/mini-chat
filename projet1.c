@@ -55,14 +55,37 @@ void liste_liberer(Noeud *tete) {
         courant = suivant;
     }
 }
+Noeud *pile_empiler(Noeud *tete, Message *m) {
+    Noeud *miniboite=malloc(sizeof(Noeud));
+    if (miniboite == NULL) {
+        return tete;
+    }
+    miniboite->message=m;
+    miniboite->suivant=tete;
+
+    return miniboite;
+}Noeud *depiler(Noeud *tete){
+    if (tete==NULL){
+        return tete;
+    }
+    Noeud *temp=tete;
+    
+    tete=temp->suivant;
+    free(temp);
+    return tete;
+}
+
+
 int main() {
-    Noeud *tete = NULL;
-
-    tete = liste_ajouter(tete, message_cree("Amir", "Salut"));
-    tete = liste_ajouter(tete, message_cree("Sara", "cava?"));
-    tete = liste_ajouter(tete, message_cree("Karim", "Bonjour"));
-
-    liste_afficher(tete);
-    liste_liberer(tete);
+    Noeud *tete =NULL;
+    Message *m;
+    tete=pile_empiler(tete, message_cree("Amir", "Salut"));
+    tete=pile_empiler(tete, message_cree("Sara", "cava?"));
+    tete=pile_empiler(tete, message_cree("Karim", "Bonjour"));
+    while(tete!=NULL){
+    m=tete->message;
+    message_afficher(m);
+    tete=depiler(tete);
+    free(m);}
     return 0;
 }
