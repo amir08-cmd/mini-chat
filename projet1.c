@@ -75,13 +75,31 @@ Noeud *pile_empiler(Noeud *tete, Message *m) {
     return tete;
 }
 
+Noeud *enfiler(Noeud *tete, Message *m){
+    Noeud *t=malloc(sizeof(Noeud));
+    if (t == NULL) return tete;
+    Noeud *courant;
+    courant=tete;
+    t->message=m;
+    t->suivant=NULL;
+    if(tete==NULL){
+        tete=t;
+    }
+    else{
+        while(courant->suivant!=NULL){
+            courant=courant->suivant;
+        }
+        courant->suivant=t;
+    }
+    return tete;
+}
 
 int main() {
     Noeud *tete =NULL;
     Message *m;
-    tete=pile_empiler(tete, message_cree("Amir", "Salut"));
-    tete=pile_empiler(tete, message_cree("Sara", "cava?"));
-    tete=pile_empiler(tete, message_cree("Karim", "Bonjour"));
+    tete=enfiler(tete, message_cree("Amir", "Salut"));
+    tete=enfiler(tete, message_cree("Sara", "cava?"));
+    tete=enfiler(tete, message_cree("Karim", "Bonjour"));
     while(tete!=NULL){
     m=tete->message;
     message_afficher(m);
