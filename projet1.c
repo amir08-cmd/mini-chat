@@ -4,11 +4,15 @@
 typedef struct {
     char auteur[50];
     char texte[200];
-} message;
+} Message;
+typedef struct Noeud{
+    Message *message;
+    struct Noeud *suivant;
+} Noeud;
 
-message *message_cree(char *auteur,char *texte){
-    message *mess = malloc(sizeof(message));
-    if (mess == NULL) {
+Message *message_cree(char *auteur,char *texte){
+    Message *mess = malloc(sizeof(Message));
+    if (mess ==   NULL) {
         printf("allocation echouee");
         return NULL;
     }
@@ -20,23 +24,45 @@ message *message_cree(char *auteur,char *texte){
     }
     return mess;
 }
-void message_afficher(message *m){
+void message_afficher(Message *m){
     printf("[%s] %s \n",m->auteur,m->texte);
 }
-void message_liberer(message *m){
+void message_liberer(Message *m){
     free(m);
 }
-int main(){
-    message *m1,*m2,*m3;
-    m1=message_cree("Amir","Salut");
-    m2=message_cree("Sara","cava?");
-    m3=message_cree("Karim","Bonjour");
-    message_afficher(m1);
-    message_afficher(m2);
-    message_afficher(m3);
-    message_liberer(m1);
-    message_liberer(m2);
-    message_liberer(m3);
+Noeud *liste_ajouter(Noeud *tete, Message *m) {
+    Noeud *nouveau = malloc(sizeof(Noeud));
+    if (nouveau == NULL) {
+        return tete;
+    }
+    nouveau->message = m;
+    nouveau->suivant = tete;
+    return nouveau;
+}
+void liste_afficher(Noeud *tete) {
+    Noeud *courant = tete;
+    while (courant != NULL) {
+        message_afficher(courant->message);
+        courant = courant->suivant;
+    }
+}
+void liste_liberer(Noeud *tete) {
+    Noeud *courant = tete;
+    while (courant != NULL) {
+        Noeud *suivant = courant->suivant;
+        message_liberer(courant->message);
+        free(courant);
+        courant = suivant;
+    }
+}
+int main() {
+    Noeud *tete = NULL;
 
+    tete = liste_ajouter(tete, message_cree("Amir", "Salut"));
+    tete = liste_ajouter(tete, message_cree("Sara", "cava?"));
+    tete = liste_ajouter(tete, message_cree("Karim", "Bonjour"));
+
+    liste_afficher(tete);
+    liste_liberer(tete);
     return 0;
 }
