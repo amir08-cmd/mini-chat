@@ -1,35 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-typedef struct {
-    char auteur[50];
-    char texte[200];
-} Message;
-typedef struct Noeud{
-    Message *message;
-    struct Noeud *suivant;
-} Noeud;
-
-Message *message_cree(char *auteur,char *texte){
-    Message *mess = malloc(sizeof(Message));
-    if (mess ==   NULL) {
-        printf("allocation echouee");
-        return NULL;
-    }
-
-    else{
-        strcpy(mess->auteur,auteur);
-        strcpy(mess->texte,texte);
-
-    }
-    return mess;
-}
-void message_afficher(Message *m){
-    printf("[%s] %s \n",m->auteur,m->texte);
-}
-void message_liberer(Message *m){
-    free(m);
-}
+#include "liste.h"
 Noeud *liste_ajouter(Noeud *tete, Message *m) {
     Noeud *nouveau = malloc(sizeof(Noeud));
     if (nouveau == NULL) {
@@ -92,18 +63,4 @@ Noeud *enfiler(Noeud *tete, Message *m){
         courant->suivant=t;
     }
     return tete;
-}
-
-int main() {
-    Noeud *tete =NULL;
-    Message *m;
-    tete=enfiler(tete, message_cree("Amir", "Salut"));
-    tete=enfiler(tete, message_cree("Sara", "cava?"));
-    tete=enfiler(tete, message_cree("Karim", "Bonjour"));
-    while(tete!=NULL){
-    m=tete->message;
-    message_afficher(m);
-    tete=depiler(tete);
-    free(m);}
-    return 0;
 }
