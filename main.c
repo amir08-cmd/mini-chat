@@ -2,16 +2,17 @@
 #include "message.h"
 #include "liste.h"
 #include "historique.h"
+#include "log.h"
 
 int main(void) {
+    ecrire_log("INFO","demarrage de minichat");
     Noeud *tete = NULL;
     Message *m;
     FILE *f=NULL;
 
-    // au demarrage : on recharge l'ancien historique
     tete = afficher_histo(f,tete);
+    ecrire_log("INFO","chargement de l'historique");
 
-    // nouveaux messages : on les enfile ET on les enregistre
     m = message_cree("Amir", "salut");
     tete = enfiler(tete, m);
     ajouter_histo(m);
@@ -24,13 +25,13 @@ int main(void) {
     tete = enfiler(tete, m);
     ajouter_histo(m);
 
-    // affichage dans l'ordre d'arrivee
     while (tete != NULL) {
         m = tete->message;
         message_afficher(m);
         tete = depiler(tete);
         message_liberer(m);
     }
+    ecrire_log("INFO","Fermeture de minichat");
 
     return 0;
 }

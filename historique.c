@@ -1,10 +1,12 @@
 #include <stdio.h>
 #include "historique.h"
+#include "log.h"
 
 void ajouter_histo(Message *M){
     FILE *f;
     f=fopen("historique.txt","a");
     if (f==NULL){
+        ecrire_log("ERREUR","impossible d'ouvrir historique.txt");
         return;
     }
     fprintf(f,"%s|%s\n",M->auteur,M->texte);
