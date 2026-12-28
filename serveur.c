@@ -6,7 +6,6 @@
 int main(){
     int s,c,l,client,n;
     char buf[200];
-    char rep[]="bien recu\n";
     struct sockaddr_in a;
     s=socket(AF_INET, SOCK_STREAM, 0);
     if (s==-1){
@@ -32,22 +31,25 @@ int main(){
         printf("erreur listen\n");
         return 1;
     }
+    while(1){
     printf("en attente d'un client...\n");
     client=accept(s,NULL,NULL);
     if(client==-1){
         printf("erreur accept\n");
-        return 1;
+        continue;
     }
     printf("client connecte \n");
-    n=recv(client,buf,sizeof(buf)-1,0);
-    if(n==-1){
-        printf("erreur recv\n");
-        return 1;
+    while(1){
+        n=recv(client,buf,sizeof(buf)-1,0);
+        if(n==0 || n==-1){
+            printf("client deconnecte\n");
+            break;
+        }
+        buf[n]='\0';
+        printf("message recu : %s",buf);
+        send(client,buf,n,0);
     }
-    buf[n]='\0';
-    printf("message recu : %s",buf);
-    send(client,rep,strlen(rep),0);
-    close(client);
+    close(client);}
     close(s);
     return 0;
 }
