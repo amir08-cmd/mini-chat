@@ -7,6 +7,7 @@
 #include <netinet/in.h>
 typedef struct Client{
     int prise;
+    char pseudo[50];
     struct Client *suivant;
 }Client;
 Client *ajouter(Client *tete,int prise){
@@ -16,6 +17,7 @@ Client *ajouter(Client *tete,int prise){
         return tete;
     }
     nouveau->prise=prise;
+    sprintf(nouveau->pseudo,"client %d",prise);
     nouveau->suivant=tete;
     return nouveau;
 }
@@ -42,7 +44,7 @@ Client *supprimer(Client *tete,int prise){
 }
 int main(){
     int s,c,l,n,nouveau,maxi,prise;
-    char buf[200];
+    char buf[200],mot[200],nom[200],envoi[300];
     struct sockaddr_in a;
     fd_set liste;
     Client *tete=NULL,*p,*q;
@@ -100,15 +102,22 @@ int main(){
                 }
                 else{
                     buf[n]='\0';
-                    printf("client %d : %s",p->prise,buf);
-                    q=tete;
-                    while(q!=NULL){
-                        if(q!=p){
-                            send(q->prise,buf,n,0);
-                        }
-                        q=q->suivant;
+                    if(sscanf(buf,"%s %s",mot,nom)==2 && strcmp(mot,"/pseudo")==0){
+                        strncpy(p->pseudo,nom,49);
+                        p->pseudo[49]='\0';
                     }
-                    q=p->suivant;
+                    else{
+                        sprintf(envoi,"%s : %s",p->pseudo,buf);
+                        printf("%s",envoi);
+                        q=tete;
+                        while(q!=NULL){
+                            if(q!=p){
+                                send(q->prise,envoi,strlen(envoi),0);
+                            }
+                            q=q->suivant;
+                        }
+                        q=p->suivant;
+                    }
                 }
             }
             p=q;
