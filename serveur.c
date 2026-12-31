@@ -44,7 +44,7 @@ Client *supprimer(Client *tete,int prise){
 }
 int main(){
     int s,c,l,n,nouveau,maxi,prise;
-    char buf[200],mot[200],nom[200],envoi[300];
+    char buf[200],mot[200],nom[200],envoi[300],noms[1000];
     struct sockaddr_in a;
     fd_set liste;
     Client *tete=NULL,*p,*q;
@@ -105,6 +105,22 @@ int main(){
                     if(sscanf(buf,"%s %s",mot,nom)==2 && strcmp(mot,"/pseudo")==0){
                         strncpy(p->pseudo,nom,49);
                         p->pseudo[49]='\0';
+                    }
+                    else if(sscanf(buf,"%s",mot)==1 && strcmp(mot,"/liste")==0){
+                        strcpy(noms,"");
+                        q=tete;
+                        while(q!=NULL){
+                            if(q!=p && strlen(noms)+strlen(q->pseudo)+2<sizeof(noms)){
+                                strcat(noms,q->pseudo);
+                                strcat(noms,"\n");
+                            }
+                            q=q->suivant;
+                        }
+                        if(strlen(noms)==0){
+                            strcpy(noms,"vous etes le seul connecte a ce serveur\n");
+                        }
+                        send(p->prise,noms,strlen(noms),0);
+                        q=p->suivant;
                     }
                     else{
                         sprintf(envoi,"%s : %s",p->pseudo,buf);
