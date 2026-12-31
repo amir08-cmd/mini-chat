@@ -1,19 +1,55 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 #include <sys/socket.h>
+#include <sys/select.h>
 #include <netinet/in.h>
+typedef struct Client{
+    int prise;
+    struct Client *suivant;
+}Client;
+Client *ajouter(Client *tete,int prise){
+    Client *nouveau;
+    nouveau=malloc(sizeof(Client));
+    if(nouveau==NULL){
+        return tete;
+    }
+    nouveau->prise=prise;
+    nouveau->suivant=tete;
+    return nouveau;
+}
+Client *supprimer(Client *tete,int prise){
+    Client *courant,*derriere;
+    courant=tete;
+    derriere=NULL;
+    while(courant!=NULL && courant->prise!=prise){
+        derriere=courant;
+        courant=courant->suivant;
+    }
+    if(courant==NULL){
+        return tete;
+    }
+    if(derriere==NULL){
+        tete=courant->suivant;
+    }
+    else{
+        derriere->suivant=courant->suivant;
+    }
+    close(courant->prise);
+    free(courant);
+    return tete;
+}
 int main(){
-    int s,c,l,client,n;
+    int s,c,l,n,nouveau,maxi,prise;
     char buf[200];
     struct sockaddr_in a;
+    fd_set liste;
+    Client *tete=NULL,*p,*q;
     s=socket(AF_INET, SOCK_STREAM, 0);
     if (s==-1){
         printf("erreur socket\n");
         return 1;
-    }
-    else{
-        printf("la prise %d est cree \n",s);
     }
     a.sin_family=AF_INET;
     a.sin_port = htons(5000);
@@ -23,33 +59,61 @@ int main(){
         printf("erreur bind\n");
         return 1;
     }
-    else{
-        printf("port 5000 reserve \n");
-    }
     l=listen(s,5);
     if(l==-1){
         printf("erreur listen\n");
         return 1;
     }
+    printf("serveur pret sur le port 5000\n");
     while(1){
-    printf("en attente d'un client...\n");
-    client=accept(s,NULL,NULL);
-    if(client==-1){
-        printf("erreur accept\n");
-        continue;
-    }
-    printf("client connecte \n");
-    while(1){
-        n=recv(client,buf,sizeof(buf)-1,0);
-        if(n==0 || n==-1){
-            printf("client deconnecte\n");
-            break;
+        FD_ZERO(&liste);
+        FD_SET(s,&liste);
+        maxi=s;
+        p=tete;
+        while(p!=NULL){
+            FD_SET(p->prise,&liste);
+            if(p->prise>maxi){
+                maxi=p->prise;
+            }
+            p=p->suivant;
         }
-        buf[n]='\0';
-        printf("message recu : %s",buf);
-        send(client,buf,n,0);
+        if(select(maxi+1,&liste,NULL,NULL,NULL)==-1){
+            printf("erreur select\n");
+            return 1;
+        }
+        if(FD_ISSET(s,&liste)){
+            nouveau=accept(s,NULL,NULL);
+            if(nouveau!=-1){
+                tete=ajouter(tete,nouveau);
+                printf("client %d connecte\n",nouveau);
+            }
+        }
+        p=tete;
+        while(p!=NULL){
+            q=p->suivant;
+            if(FD_ISSET(p->prise,&liste)){
+                n=recv(p->prise,buf,sizeof(buf)-1,0);
+                if(n==0 || n==-1){
+                    prise=p->prise;
+                    printf("client %d deconnecte\n",prise);
+                    tete=supprimer(tete,prise);
+                }
+                else{
+                    buf[n]='\0';
+                    printf("client %d : %s",p->prise,buf);
+                    q=tete;
+                    while(q!=NULL){
+                        if(q!=p){
+                            send(q->prise,buf,n,0);
+                        }
+                        q=q->suivant;
+                    }
+                    q=p->suivant;
+                }
+            }
+            p=q;
+        }
     }
-    close(client);}
     close(s);
     return 0;
 }
